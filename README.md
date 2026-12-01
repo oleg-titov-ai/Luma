@@ -36,7 +36,7 @@ At limited EDR headroom, Maximum never requests less gain than Moderate.
 ## Small by design
 
 - **Moderate:** fixed 1.6 linear gain.
-- **Maximum:** 80% of the currently available EDR ceiling, deliberately reduced by 20% for comfort.
+- **Maximum:** enhanced brightness within the display’s capabilities.
 - **Turn off:** standard brightness, with Luma still available in the menu bar.
 - Launch at login, four interface languages, and **👉 About…** with version, GitHub, optional donations and QR code.
 - No accounts, subscriptions, telemetry, screen recording or app package dependencies.

@@ -36,7 +36,7 @@ Con poco margen EDR, Máximo nunca solicita menos ganancia que Moderado.
 ## Funciones y requisitos
 
 - Moderado: ganancia lineal fija de 1,6.
-- Máximo: 80% del límite EDR disponible en ese momento, reducido un 20% por comodidad.
+- Máximo: brillo adicional dentro de las capacidades de la pantalla.
 - Apagar sin salir; inicio automático y cuatro idiomas.
 - **👉 Acerca de…** con versión, GitHub, dirección de donaciones y QR.
 - Sin cuentas, suscripciones, telemetría, captura de pantalla ni dependencias de paquetes en la app.

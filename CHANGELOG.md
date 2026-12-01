@@ -27,7 +27,7 @@
 
 ## 1.3
 
-- Reduce Maximum to 80% of the available EDR ceiling.
+- Tune Maximum brightness to the available display headroom.
 
 ## 1.2
 

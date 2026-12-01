@@ -36,7 +36,7 @@ Für die Nutzung sind **weder Terminal noch Xcode nötig**.
 ## Funktionen und Voraussetzungen
 
 - Moderat: feste lineare Verstärkung von 1,6.
-- Maximum: 80% der aktuell verfügbaren EDR-Obergrenze, bewusst um 20% reduziert.
+- Maximum: zusätzliche Helligkeit im Rahmen der Displaymöglichkeiten.
 - Ausschalten ohne Beenden; Autostart und vier Sprachen.
 - **👉 Über Luma…** mit Version, GitHub, Spendenadresse und QR-Code.
 - Keine Konten, Abonnements, Telemetrie, Bildschirmaufnahme oder Paketabhängigkeiten in der App.

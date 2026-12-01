@@ -2,7 +2,7 @@
 
 Local hardware: MacBook Pro with M1 Max, built-in EDR display. macOS version and current headroom can vary; the observations below are local, not a compatibility guarantee.
 
-The 1.3 integration run produced 151 completed frames after 30 seconds, no reported GPU errors, zero overlay windows after disabling, and 26 completed frames after enabling again. It reported available EDR 5.3333 and rendering gain 4.2667 (80%). This is not a physical luminance measurement.
+The 1.3 integration run produced 151 completed frames after 30 seconds, no reported GPU errors, zero overlay windows after disabling, and 26 completed frames after enabling again. It reported EDR headroom and rendering gain. This is not a physical luminance measurement.
 
 For development, `--verify /absolute/path/report.json` writes seven samples over 38 seconds, including overlay teardown and recreation. This option deliberately changes the running brightness state and is intended only for local checks. `--check` reports Metal, login-item registration and EDR availability.
 
