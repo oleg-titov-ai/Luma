@@ -4,3 +4,4 @@ Luma.zip
 build/
 .swiftpm/
 *.ips
+SHA256SUMS.txt
