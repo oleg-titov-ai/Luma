@@ -29,6 +29,20 @@ Con poco margen EDR, Máximo nunca solicita menos ganancia que Moderado.
 
 **Desinstalar:** desactiva el inicio automático, cierra Luma y mueve Luma.app a la Papelera.
 
+### Si macOS no permite abrir Luma
+
+Esta versión tiene una firma local y no está notarizada por Apple. Al abrirla por primera vez, macOS puede indicar que no se puede verificar al desarrollador o comprobar si contiene software malicioso. Si confías en tu copia descargada de Luma, permite únicamente esta aplicación:
+
+1. Intenta abrir **Luma.app** desde Aplicaciones y cierra el aviso.
+2. Abre ** → Ajustes del Sistema → Privacidad y seguridad**.
+3. Baja hasta el apartado de seguridad y pulsa **Abrir igualmente** junto al mensaje sobre Luma.
+4. Confirma con Touch ID o la contraseña de tu usuario del Mac, si se solicita, y después pulsa **Abrir** en la confirmación.
+5. Busca el sol en la barra de menús: Luma no tiene una ventana principal.
+
+Si no aparece Abrir igualmente, intenta abrir Luma.app otra vez y vuelve a Ajustes. No desactives la protección general de macOS. Estos pasos son para un desarrollador no verificado; un aviso de malware detectado requiere una comprobación aparte.
+
+[Instrucciones de Apple](https://support.apple.com/es-es/102445).
+
 ![Ilustración del menú de Luma](docs/assets/menu-overview.png)
 
 *Ilustración en inglés, no una comparación del brillo medido.*

@@ -29,6 +29,20 @@ At limited EDR headroom, Maximum never requests less gain than Moderate.
 
 **Uninstall:** uncheck Launch at login, quit Luma and move Luma.app to Trash.
 
+### If macOS prevents Luma from opening
+
+This build is locally signed and not notarized by Apple. On first launch, macOS may say the developer cannot be verified or Apple could not check the app for malicious software. If you trust your downloaded copy of Luma, allow this specific app:
+
+1. First try to open **Luma.app** from Applications, then dismiss the warning.
+2. Open ** → System Settings → Privacy & Security**.
+3. Scroll to the security section and click **Open Anyway** beside the message about Luma.
+4. Use Touch ID or your Mac user password if requested, then click **Open** in the confirmation dialog.
+5. Look for the sun in the menu bar — Luma has no main window.
+
+If Open Anyway is missing, try opening Luma.app again and return to Settings. Do not disable macOS security globally. These steps apply to an unverified developer; a warning that malware was detected requires separate investigation.
+
+[Apple instructions](https://support.apple.com/en-us/102445).
+
 ![Illustration of the Luma menu](docs/assets/menu-overview.png)
 
 *UI illustration, not a measured brightness comparison.*

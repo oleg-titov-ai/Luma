@@ -29,6 +29,20 @@ Für die Nutzung sind **weder Terminal noch Xcode nötig**.
 
 **Deinstallation:** Autostart deaktivieren, Luma beenden und Luma.app in den Papierkorb verschieben.
 
+### Wenn macOS Luma nicht öffnet
+
+Dieser Build ist lokal signiert und nicht von Apple notarisiert. Beim ersten Start kann macOS melden, dass der Entwickler nicht verifiziert oder die App nicht auf Schadsoftware geprüft werden konnte. Wenn du deiner heruntergeladenen Kopie von Luma vertraust, erlaube gezielt diese App:
+
+1. Öffne **Luma.app** zunächst aus Programme und schließe die Warnung.
+2. Öffne ** → Systemeinstellungen → Datenschutz & Sicherheit**.
+3. Scrolle zum Sicherheitsbereich und klicke neben der Meldung zu Luma auf **Dennoch öffnen**.
+4. Bestätige bei Bedarf mit Touch ID oder deinem Mac-Benutzerpasswort und anschließend mit **Öffnen**.
+5. Suche das Sonnensymbol in der Menüleiste; Luma hat kein Hauptfenster.
+
+Fehlt Dennoch öffnen, versuche Luma.app erneut zu starten und kehre zu den Einstellungen zurück. Deaktiviere nicht den gesamten macOS-Schutz. Diese Schritte betreffen einen nicht verifizierten Entwickler; bei einer Meldung über erkannte Schadsoftware ist eine gesonderte Prüfung nötig.
+
+[Apple-Anleitung](https://support.apple.com/de-de/102445).
+
 ![Illustration des Luma-Menüs](docs/assets/menu-overview.png)
 
 *Menüillustration auf Englisch, kein gemessener Helligkeitsvergleich.*

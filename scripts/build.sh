@@ -15,5 +15,5 @@ xcrun lipo -create "$staging/Luma-arm64" "$staging/Luma-x86_64" -output "$stagin
 codesign --force --sign - "$staging/Luma.app"
 codesign --verify --strict "$staging/Luma.app"
 ditto --norsrc "$staging/Luma.app" Luma.app
-ditto -c -k --keepParent --norsrc "$staging/Luma.app" Luma.zip
+./scripts/package.sh "$staging/Luma.app" "$PWD/Luma.zip"
 printf 'Готово: %s/Luma.app\n' "$PWD"

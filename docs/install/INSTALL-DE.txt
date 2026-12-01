@@ -1,0 +1,27 @@
+Luma — Installation und erster Start
+
+1. Lade Luma.zip von https://luma.oleg-ttt.chatgpt.site oder https://github.com/oleg-titov-ai/Luma/releases/latest herunter.
+2. Entpacke die ZIP-Datei per Doppelklick.
+3. Verschiebe Luma.app nach Programme und öffne sie dort.
+4. Wenn macOS den Start verhindert, befolge die Schritte unten.
+5. Klicke auf die Sonne in der Menüleiste und wähle Moderat oder Maximum.
+
+Wenn macOS Luma nicht öffnet
+
+Dieser Build ist lokal signiert und nicht von Apple notarisiert. Beim ersten Start kann macOS melden, dass der Entwickler nicht verifiziert oder die App nicht auf Schadsoftware geprüft werden konnte. Wenn du deiner heruntergeladenen Kopie von Luma vertraust, erlaube gezielt diese App:
+
+1. Öffne Luma.app zunächst aus Programme und schließe die Warnung.
+2. Öffne  → Systemeinstellungen → Datenschutz & Sicherheit.
+3. Scrolle zum Sicherheitsbereich und klicke neben der Meldung zu Luma auf Dennoch öffnen.
+4. Bestätige bei Bedarf mit Touch ID oder deinem Mac-Benutzerpasswort und anschließend mit Öffnen.
+5. Suche das Sonnensymbol in der Menüleiste; Luma hat kein Hauptfenster.
+
+Fehlt Dennoch öffnen, versuche Luma.app erneut zu starten und kehre zu den Einstellungen zurück. Deaktiviere nicht den gesamten macOS-Schutz. Diese Schritte betreffen einen nicht verifizierten Entwickler; bei einer Meldung über erkannte Schadsoftware ist eine gesonderte Prüfung nötig.
+
+Apple-Anleitung: https://support.apple.com/de-de/102445.
+
+Benötigt macOS 13+ und ein EDR-Display für die Verstärkung; Intel und Apple Silicon werden unterstützt.
+Ausschalten stellt normale Helligkeit her; Ausschalten und beenden schließt die App.
+Standardmäßig gilt die Systemsprache. Das Menü bietet RU / EN / DE / ES.
+Zum Aktualisieren Luma beenden, die App in Programme ersetzen und erneut öffnen. Einstellungen bleiben erhalten.
+Vor der Deinstallation den Autostart im Menü deaktivieren und Luma beenden.

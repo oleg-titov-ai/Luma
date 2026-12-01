@@ -1,0 +1,27 @@
+Luma — instalación y primer inicio
+
+1. Descarga Luma.zip desde https://luma.oleg-ttt.chatgpt.site o https://github.com/oleg-titov-ai/Luma/releases/latest
+2. Haz doble clic en el ZIP para extraerlo.
+3. Mueve Luma.app a Aplicaciones y ábrela desde allí.
+4. Si macOS no permite abrirla, sigue los pasos de abajo.
+5. Pulsa el sol en la barra de menús y elige Moderado o Máximo.
+
+Si macOS no permite abrir Luma
+
+Esta versión tiene una firma local y no está notarizada por Apple. Al abrirla por primera vez, macOS puede indicar que no se puede verificar al desarrollador o comprobar si contiene software malicioso. Si confías en tu copia descargada de Luma, permite únicamente esta aplicación:
+
+1. Intenta abrir Luma.app desde Aplicaciones y cierra el aviso.
+2. Abre  → Ajustes del Sistema → Privacidad y seguridad.
+3. Baja hasta el apartado de seguridad y pulsa Abrir igualmente junto al mensaje sobre Luma.
+4. Confirma con Touch ID o la contraseña de tu usuario del Mac, si se solicita, y después pulsa Abrir en la confirmación.
+5. Busca el sol en la barra de menús: Luma no tiene una ventana principal.
+
+Si no aparece Abrir igualmente, intenta abrir Luma.app otra vez y vuelve a Ajustes. No desactives la protección general de macOS. Estos pasos son para un desarrollador no verificado; un aviso de malware detectado requiere una comprobación aparte.
+
+Instrucciones de Apple: https://support.apple.com/es-es/102445.
+
+Requiere macOS 13+ y una pantalla EDR para amplificar el brillo; admite Intel y Apple Silicon.
+Apagar restaura el brillo normal sin salir; Apagar y salir cierra la app.
+Se usa el idioma del sistema de forma predeterminada. El menú ofrece RU / EN / DE / ES.
+Para actualizar, cierra Luma, sustituye la app en Aplicaciones y ábrela de nuevo. Se conservan los ajustes.
+Antes de desinstalar, desactiva el inicio automático en el menú y cierra Luma.
