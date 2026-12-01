@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1
+
+- Hold the boost multiplier steady while hardware brightness changes.
+- Sample EDR once after activation instead of compensating at every frame.
+- Reuse the HDR window for mode changes and smoothly transition its gain.
+
 ## 1.6.0
 
 - Disable boost selection when no screen provides EDR headroom; no misleading active checkmark.

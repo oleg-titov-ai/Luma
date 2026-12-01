@@ -30,3 +30,9 @@ Automated GPU checks do not confirm perceived brightness, color accuracy, batter
 The universal bundle contains arm64 and x86_64 slices. Intel execution, physical M1 Air behavior, display hotplug and a full model-by-model hardware matrix require those devices and have not been verified here.
 
 Apple references: [M1 Air specifications](https://support.apple.com/en-ie/111883), [EDR capability detection](https://developer.apple.com/documentation/metal/determining-support-for-edr-values).
+
+## 1.6.1 brightness stability
+
+The renderer no longer samples current EDR on every draw. It takes an activation sample and one startup-settling sample, then holds its target while macOS handles hardware brightness. Mode changes reuse the existing HDR window and animate to the new gain.
+
+The `--verify` diagnostic now runs 45 seconds and records window IDs as well as rendered gain. It also switches Moderate/Maximum after the off/on lifecycle to check window reuse. The earlier seven-sample checks refer to prior versions. A real brightness-key test and visual confirmation are still needed to confirm perceived flicker on an affected machine.

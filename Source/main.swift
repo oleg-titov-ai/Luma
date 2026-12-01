@@ -4,13 +4,16 @@ import ServiceManagement
 
 // Keep a one-pixel HDR surface alive at 5 fps; no screen capture.
 final class LightSurface: MTKView {
-    var maximumMode = false
+    private var targetGain: Double
+    private var lastFrameTime = CACurrentMediaTime()
+    private var configuration = 0
     private let queue: MTLCommandQueue
     private(set) var completedFrames = 0
     private(set) var failedFrames = 0
     init?(size: CGSize, gain: Double) {
         guard let gpu = MTLCreateSystemDefaultDevice(), let queue = gpu.makeCommandQueue() else { return nil }
         self.queue = queue
+        self.targetGain = gain
         super.init(frame: CGRect(origin: .zero, size: size), device: gpu)
         colorPixelFormat = .rgba16Float
         colorspace = CGColorSpace(name: CGColorSpace.extendedLinearSRGB)
@@ -26,13 +29,39 @@ final class LightSurface: MTKView {
         metal.isOpaque = false
     }
     required init(coder: NSCoder) { fatalError("Unsupported") }
-    override func draw(_ dirtyRect: NSRect) {
-        if let screen = window?.screen {
-            let gain = DisplayPolicy.gain(maximum: maximumMode,
-                potential: Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue),
-                current: Double(screen.maximumExtendedDynamicRangeColorComponentValue))
-            clearColor = MTLClearColorMake(gain, gain, gain, 1)
+    func configure(maximum: Bool, screen: NSScreen) {
+        configuration += 1
+        let generation = configuration
+        let potential = Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue)
+        func setTarget(_ current: Double) {
+            targetGain = DisplayPolicy.gain(maximum: maximum, potential: potential, current: current)
+            preferredFramesPerSecond = 30
         }
+        setTarget(Double(screen.maximumExtendedDynamicRangeColorComponentValue))
+        // EDR may still be engaging on a cold start. Take one settled sample,
+        // then keep the multiplier fixed while hardware brightness changes.
+        if maximum {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                guard let self, self.configuration == generation,
+                      self.window?.isVisible == true else { return }
+                self.targetGain = DisplayPolicy.gain(maximum: true, potential: potential,
+                    current: Double(screen.maximumExtendedDynamicRangeColorComponentValue))
+                self.preferredFramesPerSecond = 30
+            }
+        }
+    }
+    override func draw(_ dirtyRect: NSRect) {
+        let now = CACurrentMediaTime()
+        let elapsed = min(0.25, max(0, now - lastFrameTime))
+        lastFrameTime = now
+        // Only explicit mode changes/initial calibration animate. Do not read
+        // current EDR here: it moves inversely to the brightness keys.
+        let next = clearColor.red + (targetGain - clearColor.red) * (1 - exp(-elapsed / 0.12))
+        let settled = abs(targetGain - next) < 0.002
+        let gain = settled ? targetGain : next
+        clearColor = MTLClearColorMake(gain, gain, gain, 1)
+        let frameRate = settled ? 5 : 30
+        if preferredFramesPerSecond != frameRate { preferredFramesPerSecond = frameRate }
         guard let pass = currentRenderPassDescriptor, let drawable = currentDrawable,
               let command = queue.makeCommandBuffer(), let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
         encoder.endEncoding()
@@ -101,6 +130,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 "enabled": enabled, "maximum": maximum, "windows": overlays.count,
                 "language": L.resolved.rawValue,
                 "menu": item.menu?.items.map { ["title": $0.title, "checked": $0.state == .on, "available": $0.isEnabled] } ?? [],
+                "windowIDs": overlays.map { $0.windowNumber },
                 "gain": overlays.compactMap { ($0.contentView as? LightSurface)?.clearColor.red },
                 "visible": overlays.allSatisfy { $0.isVisible },
                 "frames": overlays.compactMap { ($0.contentView as? LightSurface)?.completedFrames }.reduce(0, +),
@@ -122,6 +152,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self.selectMode(mode)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 38) { record("on-again") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 40) {
+            let mode = NSMenuItem(); mode.representedObject = false; self.selectMode(mode)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 42) {
+            record("moderate-same-window")
+            let mode = NSMenuItem(); mode.representedObject = true; self.selectMode(mode)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 45) { record("maximum-same-window") }
     }
     private func signature() -> String {
         NSScreen.screens.map { "\($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] ?? 0):\($0.frame):\(potentialEDR($0))" }.joined(separator: ";")
@@ -131,9 +169,18 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         overlays.removeAll()
     }
     private func apply() {
+        let nextSignature = signature()
+        if enabled && nextSignature == screenSignature && !overlays.isEmpty
+            && overlays.count == supported.count {
+            for (window, screen) in zip(overlays, supported) {
+                (window.contentView as? LightSurface)?.configure(maximum: maximum, screen: screen)
+            }
+            updateMenu()
+            return
+        }
         clear()
         failure = nil
-        screenSignature = signature()
+        screenSignature = nextSignature
         if enabled {
             for screen in supported {
                 let potential = potentialEDR(screen)
@@ -142,7 +189,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 guard let surface = LightSurface(size: screen.frame.size, gain: gain) else {
                     failure = L.text("metal"); continue
                 }
-                surface.maximumMode = maximum
                 let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless, .fullSizeContentView], backing: .buffered, defer: false)
                 window.isReleasedWhenClosed = false
                 window.isOpaque = false
@@ -157,6 +203,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 window.contentView = surface
                 window.setFrame(screen.frame, display: true)
                 window.orderFrontRegardless()
+                surface.configure(maximum: maximum, screen: screen)
                 surface.draw()
                 overlays.append(window)
             }
