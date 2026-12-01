@@ -67,7 +67,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "local.olegtitov.luma")
         if others.count > 1 { NSApp.terminate(nil); return }
         NSApp.setActivationPolicy(.accessory)
-        enabled = true
+        enabled = prefs.object(forKey: "enabled") as? Bool ?? true
         maximum = prefs.bool(forKey: "maximum")
         if CommandLine.arguments.contains("--maximum") {
             maximum = true; enabled = true
@@ -77,10 +77,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(woke), name: NSWorkspace.didWakeNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(sleeping), name: NSWorkspace.willSleepNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(languageChanged), name: NSLocale.currentLocaleDidChangeNotification, object: nil)
         apply()
         if !prefs.bool(forKey: "configuredLogin") {
             do { try SMAppService.mainApp.register(); prefs.set(true, forKey: "configuredLogin") }
-            catch { showError("Не удалось включить автозапуск", error: error) }
+            catch { showError(L.text("loginError"), error: error) }
         }
         updateMenu()
         if CommandLine.arguments.contains("--about") { showAbout() }
@@ -96,6 +97,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         func record(_ phase: String) {
             samples.append(["phase": phase, "time": Date().timeIntervalSince1970,
                 "enabled": enabled, "maximum": maximum, "windows": overlays.count,
+                "language": L.resolved.rawValue,
+                "menu": item.menu?.items.map { ["title": $0.title, "checked": $0.state == .on] } ?? [],
                 "gain": overlays.compactMap { ($0.contentView as? LightSurface)?.clearColor.red },
                 "visible": overlays.allSatisfy { $0.isVisible },
                 "frames": overlays.compactMap { ($0.contentView as? LightSurface)?.completedFrames }.reduce(0, +),
@@ -110,10 +113,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(second)) { record("on-\(second)s") }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 31) {
-            self.enabled = false; self.apply(); record("off")
+            self.disableBrightness(); record("off")
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 33) {
-            self.enabled = true; self.apply()
+            let mode = NSMenuItem(); mode.representedObject = self.maximum
+            self.selectMode(mode)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 38) { record("on-again") }
     }
@@ -133,7 +137,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let potential = Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue)
                 let gain = maximum ? max(1.01, potential * 0.8) : min(1.6, potential)
                 guard let surface = LightSurface(size: screen.frame.size, gain: gain) else {
-                    failure = "Metal недоступен"; continue
+                    failure = L.text("metal"); continue
                 }
                 surface.maximumScale = maximum ? 0.8 : nil
                 let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless, .fullSizeContentView], backing: .buffered, defer: false)
@@ -158,33 +162,46 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     private func updateMenu() {
         let active = !overlays.isEmpty
-        item.button?.image = NSImage(systemSymbolName: active ? "sun.max.fill" : "sun.max", accessibilityDescription: "Luma — яркость")
+        item.button?.image = NSImage(systemSymbolName: active ? "sun.max.fill" : "sun.max", accessibilityDescription: "Luma")
         item.button?.image?.isTemplate = true
-        item.button?.toolTip = active ? (maximum ? "Luma: максимум" : "Luma: повышенная яркость") : "Luma: обычная яркость"
+        item.button?.toolTip = "Luma: " + L.text(active ? (maximum ? "maximum" : "moderate") : "off")
         let menu = NSMenu(); menu.delegate = self
-        if let message = failure ?? (supported.isEmpty ? "Нет экрана с поддержкой HDR/EDR" : nil) {
+        if let message = failure ?? (supported.isEmpty ? L.text("noDisplay") : nil) {
             menu.addItem(NSMenuItem(title: message, action: nil, keyEquivalent: ""))
             menu.addItem(.separator())
         }
-        for (title, useMaximum) in [("Умеренный", false), ("Максимум", true)] {
+        for (title, useMaximum) in [(L.text("moderate"), false), (L.text("maximum"), true)] {
             let mode = NSMenuItem(title: title, action: #selector(selectMode(_:)), keyEquivalent: "")
             mode.target = self; mode.representedObject = useMaximum
             mode.state = enabled && maximum == useMaximum ? .on : .off
             menu.addItem(mode)
         }
         menu.addItem(.separator())
-        let login = NSMenuItem(title: "Запускать при входе", action: #selector(toggleLogin), keyEquivalent: "")
+        let off = NSMenuItem(title: L.text("off"), action: #selector(disableBrightness), keyEquivalent: "")
+        off.target = self; off.state = enabled ? .off : .on
+        menu.insertItem(off, at: menu.items.count - 1)
+        let login = NSMenuItem(title: L.text("login"), action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self; login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
         if SMAppService.mainApp.status == .requiresApproval {
-            let settings = NSMenuItem(title: "Разрешить автозапуск в настройках…", action: #selector(openLoginSettings), keyEquivalent: "")
+            let settings = NSMenuItem(title: L.text("approval"), action: #selector(openLoginSettings), keyEquivalent: "")
             settings.target = self; menu.addItem(settings)
         }
         menu.addItem(.separator())
-        let about = NSMenuItem(title: "О программе…", action: #selector(showAbout), keyEquivalent: "")
+        let languageMenu = NSMenu()
+        for language in AppLanguage.allCases {
+            let option = NSMenuItem(title: language.name, action: #selector(selectLanguage(_:)), keyEquivalent: "")
+            option.target = self; option.representedObject = language.rawValue
+            option.state = L.selection == language ? .on : .off
+            languageMenu.addItem(option)
+        }
+        let languageItem = NSMenuItem(title: L.text("language"), action: nil, keyEquivalent: "")
+        languageItem.submenu = languageMenu; menu.addItem(languageItem)
+        menu.addItem(.separator())
+        let about = NSMenuItem(title: "👉 " + L.text("about"), action: #selector(showAbout), keyEquivalent: "")
         about.target = self; menu.addItem(about)
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Выключить и выйти", action: #selector(quitApp), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L.text("quit"), action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self; menu.addItem(quit)
         item.menu = menu
     }
@@ -200,39 +217,74 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         prefs.set(maximum, forKey: "maximum"); prefs.set(true, forKey: "enabled")
         apply()
     }
+    @objc private func disableBrightness() {
+        enabled = false; prefs.set(false, forKey: "enabled"); apply()
+    }
+    @objc private func selectLanguage(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, AppLanguage(rawValue: raw) != nil else { return }
+        prefs.set(raw, forKey: "language"); languageChanged()
+    }
+    @objc private func languageChanged() {
+        let visible = aboutWindow?.isVisible == true
+        aboutWindow?.close(); aboutWindow = nil
+        updateMenu()
+        if visible { showAbout() }
+    }
+    private let donationAddress = "TXY5EkZb6KJMwwAPo1B7CxbcmP6mvu6KFf"
+    @objc private func copyDonationAddress(_ sender: NSButton) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(donationAddress, forType: .string)
+        sender.title = L.text("copied")
+    }
     @objc private func showAbout() {
         if let window = aboutWindow {
             window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true); return
         }
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 290),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 410, height: 550),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "О программе Luma"
+        window.title = L.text("aboutTitle")
         window.isReleasedWhenClosed = false
         let stack = NSStackView()
-        stack.orientation = .vertical; stack.alignment = .centerX; stack.spacing = 12
+        stack.orientation = .vertical; stack.alignment = .centerX; stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
         let image = NSImageView(image: NSImage(systemSymbolName: "sun.max.fill", accessibilityDescription: nil)!)
-        image.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 38, weight: .regular)
-        image.contentTintColor = .systemTeal
-        stack.addArrangedSubview(image)
+        image.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 30, weight: .regular)
+        image.contentTintColor = .systemTeal; stack.addArrangedSubview(image)
         let title = NSTextField(labelWithString: "Luma")
         title.font = .systemFont(ofSize: 25, weight: .semibold); stack.addArrangedSubview(title)
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
-        let versionLabel = NSTextField(labelWithString: "Версия \(version)")
+        let versionLabel = NSTextField(labelWithString: L.text("version") + " " + version)
         versionLabel.textColor = .secondaryLabelColor; stack.addArrangedSubview(versionLabel)
-        let subtitle = NSTextField(wrappingLabelWithString: "Больше света. Ничего лишнего.\nЛёгкая утилита яркости для macOS.")
-        subtitle.alignment = .center; subtitle.font = .systemFont(ofSize: 13)
-        stack.addArrangedSubview(subtitle)
-        let github = NSButton(title: "Олег Титов · GitHub ↗", target: self, action: #selector(openGitHub))
+        let subtitle = NSTextField(labelWithString: L.text("subtitle"))
+        subtitle.font = .systemFont(ofSize: 13); stack.addArrangedSubview(subtitle)
+        let github = NSButton(title: L.text("author"), target: self, action: #selector(openGitHub))
         github.bezelStyle = .rounded; stack.addArrangedSubview(github)
-        let credit = NSTextField(labelWithString: "© 2026 Олег Титов · Open source")
-        credit.font = .systemFont(ofSize: 11); credit.textColor = .secondaryLabelColor
+        let donation = NSTextField(wrappingLabelWithString: L.text("donate"))
+        donation.alignment = .center; donation.font = .systemFont(ofSize: 13)
+        stack.addArrangedSubview(donation)
+        let network = NSTextField(labelWithString: L.text("network"))
+        network.font = .systemFont(ofSize: 12, weight: .semibold); stack.addArrangedSubview(network)
+        if let qrURL = Bundle.main.url(forResource: "donate-tron", withExtension: "png"), let qr = NSImage(contentsOf: qrURL) {
+            let qrView = NSImageView(image: qr)
+            qrView.imageScaling = .scaleProportionallyUpOrDown
+            qrView.setAccessibilityLabel(L.text("network"))
+            qrView.widthAnchor.constraint(equalToConstant: 144).isActive = true
+            qrView.heightAnchor.constraint(equalToConstant: 144).isActive = true
+            stack.addArrangedSubview(qrView)
+        }
+        let address = NSTextField(labelWithString: donationAddress)
+        address.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        address.isSelectable = true; stack.addArrangedSubview(address)
+        let copy = NSButton(title: L.text("copy"), target: self, action: #selector(copyDonationAddress(_:)))
+        copy.bezelStyle = .rounded; stack.addArrangedSubview(copy)
+        let credit = NSTextField(labelWithString: L.text("credit"))
+        credit.font = .systemFont(ofSize: 10); credit.textColor = .secondaryLabelColor
         stack.addArrangedSubview(credit)
         window.contentView!.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.centerXAnchor.constraint(equalTo: window.contentView!.centerXAnchor),
             stack.centerYAnchor.constraint(equalTo: window.contentView!.centerYAnchor),
-            stack.widthAnchor.constraint(equalToConstant: 310)
+            stack.widthAnchor.constraint(equalToConstant: 370)
         ])
         aboutWindow = window
         window.center(); window.makeKeyAndOrderFront(nil)
@@ -243,7 +295,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         do {
             if SMAppService.mainApp.status == .enabled || SMAppService.mainApp.status == .requiresApproval { try SMAppService.mainApp.unregister() }
             else { try SMAppService.mainApp.register() }
-        } catch { showError("Не удалось изменить автозапуск", error: error) }
+        } catch { showError(L.text("loginError"), error: error) }
         updateMenu()
     }
     @objc private func openLoginSettings() { SMAppService.openSystemSettingsLoginItems() }

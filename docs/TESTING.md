@@ -6,6 +6,10 @@ The 1.3 integration run produced 151 completed frames after 30 seconds, no repor
 
 For development, `--verify /absolute/path/report.json` writes seven samples over 38 seconds, including overlay teardown and recreation. This option deliberately changes the running brightness state and is intended only for local checks. `--check` reports Metal, login-item registration and EDR availability.
 
+Version 1.5.0: system-language resolution and explicit RU/EN/DE/ES selection were checked locally. The Russian About window was visually inspected: address and QR are fully visible and the copy button changes to its confirmation state. The bundled QR resource matches the address image used in the README.
+
+The integration check now exercises the actual Turn off action (zero overlay windows, menu checkmark, process still running), followed by mode selection to restore the overlay.
+
 Manual checks before a public release:
 
 - Both menu modes select correctly and persist across a restart.

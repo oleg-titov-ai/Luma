@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+- Add Turn off without exiting; remember the off state.
+- Follow the system language by default; add English, Russian, German and Spanish selection.
+- Add a pointing-hand About menu cue, donation address, QR and copy button.
+- Add step-by-step installation, update and removal instructions.
+- Localize Russian README artwork.
+
 ## 1.4.0
 
 - Simplify the menu to Moderate and Maximum.

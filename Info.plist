@@ -6,8 +6,8 @@
 <key>CFBundleExecutable</key><string>Luma</string>
 <key>CFBundleIdentifier</key><string>local.olegtitov.luma</string>
 <key>CFBundleIconFile</key><string>Luma.icns</string>
-<key>CFBundleVersion</key><string>5</string>
-<key>CFBundleShortVersionString</key><string>1.4.0</string>
+<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleShortVersionString</key><string>1.5.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LumaGitHubURL</key><string>https://github.com/oleg-titov-ai</string>
 <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Oleg Titov</string>

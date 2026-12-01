@@ -4,46 +4,60 @@
 
 **Mehr Licht. Weniger App.**
 
-Eine kleine native macOS-Menüleisten-App, die den verfügbaren EDR-Spielraum des Displays für zusätzliche Helligkeit nutzt.
+Eine kleine native macOS-Menüleisten-App für zusätzliche Helligkeit über den verfügbaren EDR-Spielraum des Displays.
 
 ![Luma](docs/assets/hero.png)
 
-## Auf das Wesentliche reduziert
+## Herunterladen und installieren
 
-- **Zwei Modi:** Moderat und Maximum; die Auswahl wird gespeichert.
-- **Ein Sonnensymbol in der Menüleiste**, kein Dock-Symbol.
-- **Start bei Anmeldung**, direkt im Menü schaltbar.
-- **Keine Konten, Abonnements, Telemetrie oder Bildschirmaufnahme.**
-- Beim Beenden wird die Verstärkung entfernt.
-- Das Infofenster zeigt Version und GitHub-Link des Autors.
+Für die Nutzung sind **weder Terminal noch Xcode nötig**.
+
+1. [Luma.zip herunterladen](https://github.com/oleg-titov-ai/Luma/releases/latest/download/Luma.zip).
+2. Die ZIP-Datei per Doppelklick entpacken: **Luma.app** erscheint.
+3. **Luma.app** in den Ordner **Programme** ziehen.
+4. Luma aus Programme öffnen. Es gibt kein Hauptfenster und kein Dock-Symbol.
+5. Das **Sonnensymbol rechts oben in der Menüleiste** anklicken.
+6. **Moderat** oder **Maximum** wählen. Das Menü schließt sich, Luma läuft weiter.
+7. **Ausschalten** stellt die normale Helligkeit wieder her; die App bleibt geöffnet. **Ausschalten und beenden** schließt sie vollständig.
+8. **Bei Anmeldung starten** für den Autostart aktiviert lassen. Falls ein Menüpunkt zur Freigabe in den Einstellungen erscheint, diesen öffnen und bestätigen.
+
+**Sprache:** Beim ersten Start gilt die Systemsprache. Unter **Sprache** stehen Deutsch, Englisch, Russisch, Spanisch und **Systemsprache** zur Wahl. Sprache, Modus und ausgeschalteter Zustand werden gespeichert.
+
+**Update:** Luma über das Menü beenden, die neue ZIP laden, Luma.app in Programme ersetzen und erneut öffnen. Die Einstellungen bleiben erhalten.
+
+**Deinstallation:** Autostart deaktivieren, Luma beenden und Luma.app in den Papierkorb verschieben.
 
 ![Illustration des Luma-Menüs](docs/assets/menu-overview.png)
 
-*Die Oberfläche ist derzeit auf Russisch. Die Abbildung ist eine Illustration, kein Helligkeitsvergleich.*
+*Menüillustration auf Englisch, kein gemessener Helligkeitsvergleich.*
 
-## Voraussetzungen
+## Funktionen und Voraussetzungen
 
-macOS 13+, Apple Silicon, ein EDR-fähiges Display und Xcode / Command Line Tools. Aus dem Quellcode bauen; die App erhält eine lokale Ad-hoc-Signatur und ist nicht von Apple notarisiert. Fertige Builds: [Releases](https://github.com/oleg-titov-ai/Luma/releases).
+- Moderat: feste lineare Verstärkung von 1,6.
+- Maximum: 80% der aktuell verfügbaren EDR-Obergrenze, bewusst um 20% reduziert.
+- Ausschalten ohne Beenden; Autostart und vier Sprachen.
+- **👉 Über Luma…** mit Version, GitHub, Spendenadresse und QR-Code.
+- Keine Konten, Abonnements, Telemetrie, Bildschirmaufnahme oder Paketabhängigkeiten in der App.
 
-„Maximum“ nutzt bewusst 80% der aktuell verfügbaren EDR-Obergrenze. Renderfaktoren sind keine gemessenen Helligkeitswerte. Die tatsächliche Helligkeit wird von macOS begrenzt. Lokal auf einem MacBook Pro mit M1 Max getestet; keine photometrischen Messungen.
+**macOS 13+, Apple Silicon und ein EDR-fähiges Display.** Auf reinen SDR-Displays entsteht kein zusätzlicher Spielraum. Die Systemhelligkeit beeinflusst das Ergebnis. macOS bestimmt die reale Grenze; Renderfaktoren sind keine gemessenen Nits. Lokal auf einem MacBook Pro mit M1 Max getestet, ohne photometrische Messungen.
 
-Build-Anleitung und technische Details folgen auf Englisch.
+## Den Autor unterstützen
 
-## Luma unterstützen
+Luma ist kostenlos. Freiwillige Spenden in beliebiger Höhe sind willkommen 🙂. Es gibt keine kostenpflichtigen Funktionen.
 
-Luma ist kostenlos. Wenn die App hilfreich ist, kannst du freiwillig einen beliebigen Betrag spenden. Es gibt keine kostenpflichtigen Funktionen.
-
-**USDT · TRON (TRC20)**
+**USDT · TRON-Netzwerk (TRC20)**
 
 ```text
 TXY5EkZb6KJMwwAPo1B7CxbcmP6mvu6KFf
 ```
 
-<img src="docs/assets/donate-tron.png" width="180" alt="QR-Code der TRON-Spendenadresse">
+<img src="docs/assets/donate-tron.png" width="180" alt="QR-Code der TRC20-Spendenadresse">
 
-Der QR-Code enthält nur die Adresse. Wähle **USDT im TRON-Netzwerk (TRC20)** und prüfe die Adresse. Vielen Dank!
+Der QR-Code enthält nur die Adresse. **USDT im TRON-Netzwerk (TRC20)** wählen und die Adresse prüfen. Unter **👉 Über Luma…** lässt sie sich auch kopieren.
 
-## Development
+## Aus dem Quellcode bauen
+
+Für Entwickler: Xcode / Command Line Tools, keine Paketabhängigkeiten.
 
 ```sh
 git clone https://github.com/oleg-titov-ai/Luma.git
@@ -52,27 +66,8 @@ cd Luma
 open Luma.app
 ```
 
-Requires macOS 13+, Apple Silicon and Apple Command Line Tools / Xcode. There are no package dependencies. `scripts/build.sh` creates `Luma.app` and `Luma.zip`, and verifies the local ad-hoc signature. GitHub Actions builds the same source on macOS; remote build results are available in the repository’s Actions tab.
+Das Skript erstellt Luma.app und Luma.zip und prüft die lokale Ad-hoc-Signatur. Die App ist nicht von Apple notarisiert. [GitHub-Builds](https://github.com/oleg-titov-ai/Luma/actions).
 
-## Technical notes
+[Tests](docs/TESTING.md) · [Änderungen](CHANGELOG.md) · [Mitwirken](CONTRIBUTING.md) · [MIT-Lizenz](LICENSE)
 
-Luma presents a click-through, one-pixel `rgba16Float` Metal surface, stretched over each EDR-capable display, with multiply compositing. It refreshes at 5 fps to keep the HDR surface active. No screen recording, network connection or telemetry is used by the brightness engine. Opening the GitHub link launches your browser.
-
-Moderate requests a linear gain of `min(1.6, potentialEDR)`. Maximum requests `max(1.01, 0.8 × min(currentEDR, potentialEDR))`. “Maximum” therefore includes a deliberate 20% reduction, chosen for comfort. These are rendering coefficients, **not measured nits or guaranteed physical brightness multipliers**. macOS controls the actual display limit. The system brightness setting still affects the result.
-
-The minimum 1.01 request keeps EDR activation possible when reported headroom is near 1. Supported displays are selected by `maximumPotentialExtendedDynamicRangeColorComponentValue > 1`; SDR displays are left alone. HDR/video playback, display presets and OS changes can affect compositing. Energy use and temperature may rise at higher brightness.
-
-Launch at login uses `SMAppService`. On first launch Luma requests registration; macOS may require approval in System Settings. Switch it off in the menu before removing the app. Keep the app in a stable location. Quitting removes the overlay immediately and keeps your selected mode for the next launch.
-
-## Validation
-
-Locally tested on a MacBook Pro with M1 Max and its built-in EDR display: rendering at 5 fps, mode changes, overlay teardown/recreation and login-item registration. No photometer measurements or broad hardware compatibility results are claimed. See [testing notes](docs/TESTING.md).
-
-## Project
-
-- [Contributing](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
-- [MIT license](LICENSE)
-- Author: [Oleg Titov](https://github.com/oleg-titov-ai)
-
-Thanks to [BrightIntosh](https://github.com/niklasr22/BrightIntosh) for documenting the EDR multiply-overlay approach. Luma is an independent utility and is not affiliated with Vivid, BrightIntosh or Apple.
+Von [Oleg Titov](https://github.com/oleg-titov-ai). Danke an [BrightIntosh](https://github.com/niklasr22/BrightIntosh) für die Dokumentation des EDR-Multiply-Overlay-Verfahrens. Luma ist unabhängig und nicht mit Vivid, BrightIntosh oder Apple verbunden.
