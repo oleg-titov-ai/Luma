@@ -4,7 +4,7 @@ import ServiceManagement
 
 // Keep a one-pixel HDR surface alive at 5 fps; no screen capture.
 final class LightSurface: MTKView {
-    var maximumScale: Double?
+    var maximumMode = false
     private let queue: MTLCommandQueue
     private(set) var completedFrames = 0
     private(set) var failedFrames = 0
@@ -27,12 +27,10 @@ final class LightSurface: MTKView {
     }
     required init(coder: NSCoder) { fatalError("Unsupported") }
     override func draw(_ dirtyRect: NSRect) {
-        if let scale = maximumScale, let screen = window?.screen {
-            // Scale the available EDR ceiling, not the theoretical ceiling:
-            // 80% of 16 would still be clipped at the same current limit.
-            let ceiling = min(screen.maximumPotentialExtendedDynamicRangeColorComponentValue,
-                              screen.maximumExtendedDynamicRangeColorComponentValue)
-            let gain = max(1.01, Double(ceiling) * scale)
+        if let screen = window?.screen {
+            let gain = DisplayPolicy.gain(maximum: maximumMode,
+                potential: Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue),
+                current: Double(screen.maximumExtendedDynamicRangeColorComponentValue))
             clearColor = MTLClearColorMake(gain, gain, gain, 1)
         }
         guard let pass = currentRenderPassDescriptor, let drawable = currentDrawable,
@@ -61,7 +59,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var failure: String?
     private var aboutWindow: NSWindow?
     private var githubURL: URL { URL(string: Bundle.main.object(forInfoDictionaryKey: "LumaGitHubURL") as? String ?? "https://github.com/oleg-titov-ai")! }
-    private var supported: [NSScreen] { NSScreen.screens.filter { $0.maximumPotentialExtendedDynamicRangeColorComponentValue > 1 } }
+    // Diagnostic SDR simulation exercises the real menu/window lifecycle without an SDR test machine.
+    private func potentialEDR(_ screen: NSScreen) -> Double {
+        CommandLine.arguments.contains("--simulate-sdr") ? 1 : Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue)
+    }
+    private var supported: [NSScreen] { NSScreen.screens.filter { DisplayPolicy.supportsBoost(potential: potentialEDR($0)) } }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "local.olegtitov.luma")
@@ -98,7 +100,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             samples.append(["phase": phase, "time": Date().timeIntervalSince1970,
                 "enabled": enabled, "maximum": maximum, "windows": overlays.count,
                 "language": L.resolved.rawValue,
-                "menu": item.menu?.items.map { ["title": $0.title, "checked": $0.state == .on] } ?? [],
+                "menu": item.menu?.items.map { ["title": $0.title, "checked": $0.state == .on, "available": $0.isEnabled] } ?? [],
                 "gain": overlays.compactMap { ($0.contentView as? LightSurface)?.clearColor.red },
                 "visible": overlays.allSatisfy { $0.isVisible },
                 "frames": overlays.compactMap { ($0.contentView as? LightSurface)?.completedFrames }.reduce(0, +),
@@ -122,7 +124,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 38) { record("on-again") }
     }
     private func signature() -> String {
-        supported.map { "\($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] ?? 0):\($0.frame)" }.joined(separator: ";")
+        NSScreen.screens.map { "\($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] ?? 0):\($0.frame):\(potentialEDR($0))" }.joined(separator: ";")
     }
     private func clear() {
         overlays.forEach { ($0.contentView as? LightSurface)?.isPaused = true; $0.orderOut(nil); $0.close() }
@@ -134,12 +136,13 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         screenSignature = signature()
         if enabled {
             for screen in supported {
-                let potential = Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue)
-                let gain = maximum ? max(1.01, potential * 0.8) : min(1.6, potential)
+                let potential = potentialEDR(screen)
+                let gain = DisplayPolicy.gain(maximum: maximum, potential: potential,
+                    current: Double(screen.maximumExtendedDynamicRangeColorComponentValue))
                 guard let surface = LightSurface(size: screen.frame.size, gain: gain) else {
                     failure = L.text("metal"); continue
                 }
-                surface.maximumScale = maximum ? 0.8 : nil
+                surface.maximumMode = maximum
                 let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless, .fullSizeContentView], backing: .buffered, defer: false)
                 window.isReleasedWhenClosed = false
                 window.isOpaque = false
@@ -165,20 +168,22 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.image = NSImage(systemSymbolName: active ? "sun.max.fill" : "sun.max", accessibilityDescription: "Luma")
         item.button?.image?.isTemplate = true
         item.button?.toolTip = "Luma: " + L.text(active ? (maximum ? "maximum" : "moderate") : "off")
-        let menu = NSMenu(); menu.delegate = self
+        let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
         if let message = failure ?? (supported.isEmpty ? L.text("noDisplay") : nil) {
-            menu.addItem(NSMenuItem(title: message, action: nil, keyEquivalent: ""))
+            let notice = NSMenuItem(title: message, action: nil, keyEquivalent: "")
+            notice.isEnabled = false; menu.addItem(notice)
             menu.addItem(.separator())
         }
         for (title, useMaximum) in [(L.text("moderate"), false), (L.text("maximum"), true)] {
             let mode = NSMenuItem(title: title, action: #selector(selectMode(_:)), keyEquivalent: "")
             mode.target = self; mode.representedObject = useMaximum
-            mode.state = enabled && maximum == useMaximum ? .on : .off
+            mode.state = active && maximum == useMaximum ? .on : .off
+            mode.isEnabled = !supported.isEmpty && MTLCreateSystemDefaultDevice() != nil
             menu.addItem(mode)
         }
         menu.addItem(.separator())
         let off = NSMenuItem(title: L.text("off"), action: #selector(disableBrightness), keyEquivalent: "")
-        off.target = self; off.state = enabled ? .off : .on
+        off.target = self; off.state = active ? .off : .on
         menu.insertItem(off, at: menu.items.count - 1)
         let login = NSMenuItem(title: L.text("login"), action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self; login.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -198,6 +203,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let languageItem = NSMenuItem(title: L.text("language"), action: nil, keyEquivalent: "")
         languageItem.submenu = languageMenu; menu.addItem(languageItem)
         menu.addItem(.separator())
+        let compatibility = NSMenuItem(title: L.text("compatibility"), action: #selector(showCompatibility), keyEquivalent: "")
+        compatibility.target = self; menu.addItem(compatibility)
         let about = NSMenuItem(title: "👉 " + L.text("about"), action: #selector(showAbout), keyEquivalent: "")
         about.target = self; menu.addItem(about)
         menu.addItem(.separator())
@@ -212,10 +219,23 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
     @objc private func selectMode(_ sender: NSMenuItem) {
-        guard let value = sender.representedObject as? Bool else { return }
+        guard !supported.isEmpty, MTLCreateSystemDefaultDevice() != nil,
+              let value = sender.representedObject as? Bool else { return }
         maximum = value; enabled = true
         prefs.set(maximum, forKey: "maximum"); prefs.set(true, forKey: "enabled")
         apply()
+    }
+    @objc private func showCompatibility() {
+        let report = NSScreen.screens.map { screen in
+            let potential = potentialEDR(screen)
+            let state = DisplayPolicy.supportsBoost(potential: potential) ? L.text("boostSupported") : L.text("boostUnavailable")
+            return "\(screen.localizedName): \(state)\nEDR: \(String(format: "%.2f", potential))"
+        }.joined(separator: "\n\n")
+        let alert = NSAlert()
+        alert.messageText = L.text("compatibility")
+        alert.informativeText = report + "\n\n" + L.text("compatibilityHelp")
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
     @objc private func disableBrightness() {
         enabled = false; prefs.set(false, forKey: "enabled"); apply()
@@ -316,7 +336,7 @@ MainActor.assumeIsolated {
         print("Metal: \(MTLCreateSystemDefaultDevice() != nil)")
         print("Login item status: \(SMAppService.mainApp.status.rawValue) (1 = enabled)")
         for screen in NSScreen.screens {
-            print("\(screen.localizedName): potential EDR=\(screen.maximumPotentialExtendedDynamicRangeColorComponentValue), current EDR=\(screen.maximumExtendedDynamicRangeColorComponentValue)")
+            print("\(screen.localizedName): potential EDR=\(screen.maximumPotentialExtendedDynamicRangeColorComponentValue), current EDR=\(screen.maximumExtendedDynamicRangeColorComponentValue), boost supported=\(DisplayPolicy.supportsBoost(potential: Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue)))")
         }
     } else {
         let controller = Controller()

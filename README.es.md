@@ -8,6 +8,8 @@ Una pequeña utilidad nativa para la barra de menús de macOS que aprovecha el m
 
 ![Luma](docs/assets/hero.png)
 
+Con poco margen EDR, Máximo nunca solicita menos ganancia que Moderado.
+
 ## Descargar e instalar
 
 **No necesitas Terminal ni Xcode** para usar la aplicación.
@@ -39,7 +41,9 @@ Una pequeña utilidad nativa para la barra de menús de macOS que aprovecha el m
 - **👉 Acerca de…** con versión, GitHub, dirección de donaciones y QR.
 - Sin cuentas, suscripciones, telemetría, captura de pantalla ni dependencias de paquetes en la app.
 
-**macOS 13+, Apple Silicon y una pantalla compatible con EDR.** No añade margen a una pantalla solo SDR. El control de brillo del sistema sigue influyendo. macOS determina el límite real; los factores no son nits medidos. Probado localmente en un MacBook Pro con M1 Max, sin mediciones fotométricas.
+**macOS 13+, Intel o Apple Silicon y una pantalla compatible con EDR.**
+
+La pantalla integrada del MacBook Air M1 no es XDR. Luma no puede superar su límite físico. Sin una pantalla EDR, los modos se desactivan y Compatibilidad de pantallas explica el motivo. Los monitores externos se comprueban por separado. El nombre MacBook Pro no garantiza por sí solo compatibilidad EDR. No añade margen a una pantalla solo SDR. El control de brillo del sistema sigue influyendo. macOS determina el límite real; los factores no son nits medidos. Probado localmente en un MacBook Pro con M1 Max, sin mediciones fotométricas.
 
 ## Apoya al autor
 

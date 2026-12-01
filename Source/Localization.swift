@@ -36,6 +36,11 @@ enum L {
         return values[key]?[index] ?? key
     }
     private static let values: [String: [String]] = [
+        "compatibility": ["Совместимость экранов…", "Display compatibility…", "Display-Kompatibilität…", "Compatibilidad de pantallas…"],
+        "boostSupported": ["усиление EDR поддерживается", "EDR boost supported", "EDR-Verstärkung unterstützt", "amplificación EDR disponible"],
+        "boostUnavailable": ["запаса EDR нет", "no EDR headroom", "kein EDR-Spielraum", "sin margen EDR"],
+        "compatibilityHelp": ["Luma усиливает яркость только при наличии запаса EDR. Обычный SDR-дисплей (например, встроенный экран M1 Air) нельзя сделать ярче аппаратного предела. Подключённые экраны проверяются отдельно. Режимы отключены, если нет подходящего экрана.", "Luma boosts brightness only when the display provides EDR headroom. A standard SDR panel (such as the built-in M1 Air display) cannot exceed its hardware limit. Connected displays are checked individually. Modes are disabled when no eligible display is available.", "Luma benötigt EDR-Spielraum. Ein SDR-Panel wie das interne Display des M1 Air kann seine Hardwaregrenze nicht überschreiten. Angeschlossene Displays werden einzeln geprüft. Ohne geeignetes Display sind die Modi deaktiviert.", "Luma necesita margen EDR. Un panel SDR, como la pantalla integrada del M1 Air, no puede superar su límite físico. Cada pantalla conectada se comprueba por separado. Los modos se desactivan si no hay una pantalla compatible."],
+
         "moderate": ["Умеренный", "Moderate", "Moderat", "Moderado"],
         "maximum": ["Максимум", "Maximum", "Maximum", "Máximo"],
         "off": ["Выключить", "Turn off", "Ausschalten", "Apagar"],
@@ -52,7 +57,7 @@ enum L {
         "copied": ["Адрес скопирован", "Address copied", "Adresse kopiert", "Dirección copiada"],
         "network": ["USDT · сеть TRON (TRC20)", "USDT · TRON network (TRC20)", "USDT · TRON-Netzwerk (TRC20)", "USDT · red TRON (TRC20)"],
         "quit": ["Выключить и выйти", "Turn off and quit", "Ausschalten und beenden", "Apagar y salir"],
-        "noDisplay": ["Нет экрана с поддержкой HDR/EDR", "No HDR/EDR-capable display", "Kein HDR/EDR-fähiges Display", "No hay pantalla compatible con HDR/EDR"],
+        "noDisplay": ["Дополнительная яркость недоступна на этом экране", "Extra brightness is unavailable on this display", "Zusätzliche Helligkeit auf diesem Display nicht verfügbar", "Brillo adicional no disponible en esta pantalla"],
         "metal": ["Metal недоступен", "Metal unavailable", "Metal nicht verfügbar", "Metal no disponible"],
         "loginError": ["Не удалось изменить автозапуск", "Could not change launch at login", "Autostart konnte nicht geändert werden", "No se pudo cambiar el inicio automático"],
         "author": ["Олег Титов · GitHub ↗", "Oleg Titov · GitHub ↗", "Oleg Titov · GitHub ↗", "Oleg Titov · GitHub ↗"],

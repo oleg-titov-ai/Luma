@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0
+
+- Disable boost selection when no screen provides EDR headroom; no misleading active checkmark.
+- Add localized Display compatibility diagnostics for each screen.
+- Ensure Maximum is never dimmer than Moderate at limited headroom.
+- Re-evaluate capability changes and mixed-display setups.
+- Build a universal arm64/x86_64 app for macOS 13+.
+- Add capability regression tests; hardware testing remains limited to the local M1 Max display.
+
 ## 1.5.0
 
 - Add Turn off without exiting; remember the off state.

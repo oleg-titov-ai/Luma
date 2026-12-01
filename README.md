@@ -8,6 +8,8 @@ A tiny native macOS menu bar app that uses your display’s available EDR headro
 
 ![Luma — More light. Less app.](docs/assets/hero.png)
 
+At limited EDR headroom, Maximum never requests less gain than Moderate.
+
 ## Download and install
 
 **No Terminal or Xcode required** to use the app.
@@ -41,7 +43,9 @@ A tiny native macOS menu bar app that uses your display’s available EDR headro
 
 ## Compatibility
 
-**macOS 13+ · Apple Silicon · an EDR-capable display.** Luma checks EDR support automatically. It cannot add brightness headroom to an SDR-only display.
+**macOS 13+ · Intel or Apple Silicon · an EDR-capable display.**
+
+**The built-in M1 MacBook Air panel is not an XDR display.** Luma cannot raise its physical luminance beyond its hardware limit. Boost modes are disabled when no eligible EDR screen is present; see Display compatibility in the menu. External monitors are checked independently. MacBook Pro 14/16 models with Liquid Retina XDR have hardware HDR headroom; a standard 13-inch Pro is not automatically compatible because of its name. Luma checks EDR support automatically. It cannot add brightness headroom to an SDR-only display.
 
 System brightness controls still affect the result. macOS controls the actual limit; render factors are not measured nits or guaranteed physical brightness multipliers. Locally tested on an M1 Max MacBook Pro; no photometer measurements are claimed.
 

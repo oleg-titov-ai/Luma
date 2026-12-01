@@ -20,3 +20,13 @@ Manual checks before a public release:
 - Verify the final downloaded archive, not only a local build.
 
 Automated GPU checks do not confirm perceived brightness, color accuracy, battery consumption or physical nits. GitHub CI cannot replace checks on an actual EDR screen.
+
+## 1.6.0 compatibility checks
+
+`./scripts/test.sh` covers SDR and invalid capabilities, a mixed SDR/EDR display set, and 90 potential/current headroom combinations. These are policy tests, not physical tests of 90 screens or all MacBook models.
+
+`--simulate-sdr --verify /absolute/path/report.json` runs the actual menu and overlay lifecycle with capabilities overridden to SDR. It must show no overlay windows, disabled boost choices, no active mode checkmark and a checked Off item. Simulation is explicitly not an M1 Air hardware test.
+
+The universal bundle contains arm64 and x86_64 slices. Intel execution, physical M1 Air behavior, display hotplug and a full model-by-model hardware matrix require those devices and have not been verified here.
+
+Apple references: [M1 Air specifications](https://support.apple.com/en-ie/111883), [EDR capability detection](https://developer.apple.com/documentation/metal/determining-support-for-edr-values).

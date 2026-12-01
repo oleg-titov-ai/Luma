@@ -8,7 +8,10 @@ if [[ -f docs/assets/Luma.icns ]]; then
     cp docs/assets/Luma.icns "$staging/Luma.app/Contents/Resources/Luma.icns"
 fi
 cp docs/assets/donate-tron.png "$staging/Luma.app/Contents/Resources/donate-tron.png"
-xcrun swiftc -O -module-cache-path "$staging/module-cache" -target arm64-apple-macosx13.0 -framework AppKit -framework MetalKit -framework ServiceManagement Source/main.swift Source/Localization.swift -o "$staging/Luma.app/Contents/MacOS/Luma"
+for architecture in arm64 x86_64; do
+    xcrun swiftc -O -module-cache-path "$staging/module-cache" -target "$architecture-apple-macosx13.0" -framework AppKit -framework MetalKit -framework ServiceManagement Source/main.swift Source/Localization.swift Source/DisplayPolicy.swift -o "$staging/Luma-$architecture"
+done
+xcrun lipo -create "$staging/Luma-arm64" "$staging/Luma-x86_64" -output "$staging/Luma.app/Contents/MacOS/Luma"
 codesign --force --sign - "$staging/Luma.app"
 codesign --verify --strict "$staging/Luma.app"
 ditto --norsrc "$staging/Luma.app" Luma.app

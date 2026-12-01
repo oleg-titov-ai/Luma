@@ -10,6 +10,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Test display capability policy
+        run: ./scripts/test.sh
       - name: Build and sign locally
         run: ./scripts/build.sh
       - name: Check bundle
@@ -18,5 +20,5 @@ jobs:
           codesign --verify --strict Luma.app
       - uses: actions/upload-artifact@v4
         with:
-          name: Luma-Apple-Silicon
+          name: Luma-Universal
           path: Luma.zip

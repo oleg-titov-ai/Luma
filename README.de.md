@@ -8,6 +8,8 @@ Eine kleine native macOS-Menüleisten-App für zusätzliche Helligkeit über den
 
 ![Luma](docs/assets/hero.png)
 
+Bei geringem EDR-Spielraum fordert Maximum nie weniger Verstärkung als Moderat an.
+
 ## Herunterladen und installieren
 
 Für die Nutzung sind **weder Terminal noch Xcode nötig**.
@@ -39,7 +41,9 @@ Für die Nutzung sind **weder Terminal noch Xcode nötig**.
 - **👉 Über Luma…** mit Version, GitHub, Spendenadresse und QR-Code.
 - Keine Konten, Abonnements, Telemetrie, Bildschirmaufnahme oder Paketabhängigkeiten in der App.
 
-**macOS 13+, Apple Silicon und ein EDR-fähiges Display.** Auf reinen SDR-Displays entsteht kein zusätzlicher Spielraum. Die Systemhelligkeit beeinflusst das Ergebnis. macOS bestimmt die reale Grenze; Renderfaktoren sind keine gemessenen Nits. Lokal auf einem MacBook Pro mit M1 Max getestet, ohne photometrische Messungen.
+**macOS 13+, Intel oder Apple Silicon und ein EDR-fähiges Display.**
+
+Das interne Display des MacBook Air M1 ist kein XDR-Display. Luma kann dessen Hardwaregrenze nicht überschreiten. Ohne EDR-Display sind die Verstärkungsmodi deaktiviert. Details stehen unter Display-Kompatibilität; externe Monitore werden einzeln geprüft. Der Name MacBook Pro allein garantiert keine EDR-Unterstützung. Auf reinen SDR-Displays entsteht kein zusätzlicher Spielraum. Die Systemhelligkeit beeinflusst das Ergebnis. macOS bestimmt die reale Grenze; Renderfaktoren sind keine gemessenen Nits. Lokal auf einem MacBook Pro mit M1 Max getestet, ohne photometrische Messungen.
 
 ## Den Autor unterstützen
 
