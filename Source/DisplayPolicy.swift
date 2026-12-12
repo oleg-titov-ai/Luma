@@ -12,6 +12,6 @@ enum DisplayPolicy {
         let available = current.isFinite ? min(potential, max(1, current)) : 1
         // Never make Maximum dimmer
         // than Moderate on a screen with limited or temporarily low headroom.
-        return min(potential, max(moderate, available * 0.8))
+        return min(potential, max(moderate, available * 0.96))
     }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1
+
+- Increase Maximum on displays with sufficient EDR headroom. Moderate and the transition behavior are unchanged.
+
 ## 1.7.0
 
 - Recover missing login registration and refresh the approval status when the menu opens.

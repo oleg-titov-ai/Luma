@@ -22,7 +22,9 @@ for potential in [1.01, 1.1, 1.2, 1.5, 1.6, 2, 4, 8, 16] {
 }
 let mixed = [1.0, 16, 1.0, 2.0].filter { DisplayPolicy.supportsBoost(potential: $0) }
 expect(mixed == [16, 2], "SDR laptop must not prevent an external EDR monitor from working")
-expect(abs(DisplayPolicy.gain(maximum: true, potential: 16, current: 5.333333) - 4.2666664) < 0.0001, "Comfort reduction changed")
+expect(abs(DisplayPolicy.gain(maximum: true, potential: 16, current: 5.333333) - 5.11999968) < 0.0001, "Maximum calibration changed")
+expect(abs(DisplayPolicy.gain(maximum: true, potential: 16, current: 4) - 3.84) < 0.0001, "Maximum at typical headroom")
+expect(DisplayPolicy.gain(maximum: false, potential: 16, current: 4) == 1.6, "Moderate must stay unchanged")
 print("PASS: SDR/invalid capabilities, mixed displays and \(checked) EDR/headroom scenarios")
 
 for state in [LoginState.active, .approval, .unknown] {
