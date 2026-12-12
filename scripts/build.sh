@@ -2,6 +2,7 @@
 set -eu
 cd "${0:A:h}/.."
 staging=$(mktemp -d /private/tmp/luma-build.XXXXXX)
+trap 'rm -rf -- "$staging"' EXIT
 mkdir -p "$staging/Luma.app/Contents/MacOS" "$staging/Luma.app/Contents/Resources" "$staging/module-cache"
 cp Info.plist "$staging/Luma.app/Contents/Info.plist"
 if [[ -f docs/assets/Luma.icns ]]; then
@@ -9,7 +10,7 @@ if [[ -f docs/assets/Luma.icns ]]; then
 fi
 cp docs/assets/donate-tron.png "$staging/Luma.app/Contents/Resources/donate-tron.png"
 for architecture in arm64 x86_64; do
-    xcrun swiftc -O -module-cache-path "$staging/module-cache" -target "$architecture-apple-macosx13.0" -framework AppKit -framework MetalKit -framework ServiceManagement Source/main.swift Source/Localization.swift Source/DisplayPolicy.swift -o "$staging/Luma-$architecture"
+    xcrun swiftc -O -module-cache-path "$staging/module-cache" -target "$architecture-apple-macosx13.0" -framework AppKit -framework MetalKit -framework ServiceManagement Source/*.swift -o "$staging/Luma-$architecture"
 done
 xcrun lipo -create "$staging/Luma-arm64" "$staging/Luma-x86_64" -output "$staging/Luma.app/Contents/MacOS/Luma"
 codesign --force --sign - "$staging/Luma.app"

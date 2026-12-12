@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- Recover missing login registration and refresh the approval status when the menu opens.
+- Reduce settled rendering from 5 to 2 fps and collect frame statistics only during diagnostics.
+- Add optional global shortcuts for Moderate (⌃⌥⌘1), Maximum (⌃⌥⌘2) and Turn off (⌃⌥⌘0).
+- Check GitHub for stable releases on demand. Installation remains manual.
+
 ## 1.6.1
 
 - Hold the boost multiplier steady while hardware brightness changes.

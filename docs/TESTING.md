@@ -4,7 +4,7 @@ Local hardware: MacBook Pro with M1 Max, built-in EDR display. macOS version and
 
 The 1.3 integration run produced 151 completed frames after 30 seconds, no reported GPU errors, zero overlay windows after disabling, and 26 completed frames after enabling again. It reported EDR headroom and rendering gain. This is not a physical luminance measurement.
 
-For development, `--verify /absolute/path/report.json` writes seven samples over 38 seconds, including overlay teardown and recreation. This option deliberately changes the running brightness state and is intended only for local checks. `--check` reports Metal, login-item registration and EDR availability.
+For development, `--verify /absolute/path/report.json` writes nine samples over 45 seconds, including overlay teardown and recreation. It changes brightness temporarily and exits automatically. It skips login registration, global shortcuts and brightness preference writes. `--check` reports Metal, login-item registration and EDR availability.
 
 Version 1.5.0: system-language resolution and explicit RU/EN/DE/ES selection were checked locally. The Russian About window was visually inspected: address and QR are fully visible and the copy button changes to its confirmation state. The bundled QR resource matches the address image used in the README.
 
@@ -36,3 +36,11 @@ Apple references: [M1 Air specifications](https://support.apple.com/en-ie/111883
 The renderer no longer samples current EDR on every draw. It takes an activation sample and one startup-settling sample, then holds its target while macOS handles hardware brightness. Mode changes reuse the existing HDR window and animate to the new gain.
 
 The `--verify` diagnostic now runs 45 seconds and records window IDs as well as rendered gain. It also switches Moderate/Maximum after the off/on lifecycle to check window reuse. The earlier seven-sample checks refer to prior versions. A real brightness-key test and visual confirmation are still needed to confirm perceived flicker on an affected machine.
+
+## 1.7.0
+
+- The policy tests also cover login migration and opt-out, release version comparison, missing ZIP assets and malformed version strings.
+- On the local EDR display, the maximum-mode test recorded 37 frames at 10 seconds and 77 at 30 seconds, steady gain and no reported GPU errors. Off removed the overlay. Switching modes reused the window. This measures rendering frequency, not battery life.
+- Check global shortcuts in another app and verify the toggle releases them. For a conflict, make sure the status message appears and the menu remains usable.
+- Verify login registration from Applications, including after a real logout and login. An older unregistered item may be a deliberate opt-out. Enable it manually if desired.
+- Check for updates with an active connection and offline. Only an explicit click should make a request.

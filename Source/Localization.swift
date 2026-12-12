@@ -36,6 +36,15 @@ enum L {
         return values[key]?[index] ?? key
     }
     private static let values: [String: [String]] = [
+        "shortcuts": ["Горячие клавиши", "Keyboard shortcuts", "Tastenkürzel", "Atajos de teclado"],
+        "keyError": ["Клавиши заняты или недоступны", "Shortcuts in use or unavailable", "Tastenkürzel belegt oder nicht verfügbar", "Atajos ocupados o no disponibles"],
+        "updates": ["Проверить обновления…", "Check for updates…", "Nach Updates suchen…", "Buscar actualizaciones…"],
+        "checking": ["Проверяю обновления…", "Checking for updates…", "Suche nach Updates…", "Buscando actualizaciones…"],
+        "available": ["Доступна новая версия Luma", "A new version of Luma is available", "Eine neue Luma-Version ist verfügbar", "Hay una nueva versión de Luma"],
+        "current": ["Обновлений нет", "No updates available", "Keine Updates verfügbar", "No hay actualizaciones"],
+        "updateError": ["Не удалось проверить обновления", "Could not check for updates", "Suche nach Updates fehlgeschlagen", "No se pudieron buscar actualizaciones"],
+        "release": ["Открыть на GitHub", "Open on GitHub", "Auf GitHub öffnen", "Abrir en GitHub"],
+        "close": ["Закрыть", "Close", "Schließen", "Cerrar"],
         "compatibility": ["Совместимость экранов…", "Display compatibility…", "Display-Kompatibilität…", "Compatibilidad de pantallas…"],
         "boostSupported": ["усиление EDR поддерживается", "EDR boost supported", "EDR-Verstärkung unterstützt", "amplificación EDR disponible"],
         "boostUnavailable": ["запаса EDR нет", "no EDR headroom", "kein EDR-Spielraum", "sin margen EDR"],

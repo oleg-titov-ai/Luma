@@ -25,3 +25,9 @@ Apagar restaura el brillo normal sin salir; Apagar y salir cierra la app.
 Se usa el idioma del sistema de forma predeterminada. El menú ofrece RU / EN / DE / ES.
 Para actualizar, cierra Luma, sustituye la app en Aplicaciones y ábrela de nuevo. Se conservan los ajustes.
 Antes de desinstalar, desactiva el inicio automático en el menú y cierra Luma.
+
+Atajos de teclado y actualizaciones
+
+⌃⌥⌘1 — Moderado, ⌃⌥⌘2 — Máximo, ⌃⌥⌘0 — Apagar. Mantén pulsadas Control, Opción y Comando y pulsa un número de la fila superior. Los atajos funcionan en otras apps mientras Luma está en ejecución. Puedes desactivarlos en «Atajos de teclado». Si están ocupados, libera las combinaciones y vuelve a activarlas.
+
+«Buscar actualizaciones…» consulta GitHub solo cuando lo solicitas. Si hay una versión nueva, abre la página de la versión, descarga Luma.zip e instálala manualmente.

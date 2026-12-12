@@ -25,3 +25,9 @@ Turn off restores standard brightness without quitting; Turn off and quit exits.
 Language follows the system by default; the menu offers RU / EN / DE / ES.
 To update, quit the old Luma, replace the app in Applications and reopen it. Preferences are kept.
 Before uninstalling, disable Launch at login in the menu and quit the app.
+
+Keyboard shortcuts and updates
+
+⌃⌥⌘1 — Moderate, ⌃⌥⌘2 — Maximum, ⌃⌥⌘0 — Turn off. Hold Control, Option and Command and press a top-row number. The shortcuts work across apps while Luma is running. Disable them under Keyboard shortcuts. If unavailable, free the combinations and enable them again.
+
+Check for updates… contacts GitHub only on request. If a newer release is available, open its page and download Luma.zip. Install it manually.

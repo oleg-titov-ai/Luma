@@ -47,6 +47,12 @@ If Open Anyway is missing, try opening Luma.app again and return to Settings. Do
 
 *UI illustration, not a measured brightness comparison.*
 
+## Keyboard shortcuts and updates
+
+⌃⌥⌘1 — Moderate, ⌃⌥⌘2 — Maximum, ⌃⌥⌘0 — Turn off. Hold Control, Option and Command and press a top-row number. The shortcuts work across apps while Luma is running. Disable them under Keyboard shortcuts. If unavailable, free the combinations and enable them again.
+
+Check for updates… contacts GitHub only on request. If a newer release is available, open its page and download Luma.zip. Install it manually.
+
 ## Small by design
 
 - **Moderate:** fixed 1.6 linear gain.
@@ -90,7 +96,7 @@ open Luma.app
 
 The script produces Luma.app and Luma.zip, applies a local ad-hoc signature and verifies it. The app is not notarized by Apple. [GitHub builds](https://github.com/oleg-titov-ai/Luma/actions).
 
-The engine presents a stretched, click-through 1×1-pixel HDR Metal surface using multiply compositing, refreshed at 5 fps. Quitting removes it. Login registration uses SMAppService.
+The engine presents a stretched, click-through 1×1-pixel HDR Metal surface using multiply compositing, refreshed at 2 fps after transitions. Quitting removes it. Login registration uses SMAppService.
 
 [Testing](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 

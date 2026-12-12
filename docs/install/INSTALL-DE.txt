@@ -25,3 +25,9 @@ Ausschalten stellt normale Helligkeit her; Ausschalten und beenden schließt die
 Standardmäßig gilt die Systemsprache. Das Menü bietet RU / EN / DE / ES.
 Zum Aktualisieren Luma beenden, die App in Programme ersetzen und erneut öffnen. Einstellungen bleiben erhalten.
 Vor der Deinstallation den Autostart im Menü deaktivieren und Luma beenden.
+
+Tastenkürzel und Updates
+
+⌃⌥⌘1 — Moderat, ⌃⌥⌘2 — Maximum, ⌃⌥⌘0 — Ausschalten. Halte Control, Option und Command gedrückt und drücke eine Ziffer in der oberen Reihe. Die Kürzel funktionieren auch in anderen Apps, solange Luma läuft. Im Menü unter „Tastenkürzel“ kannst du sie deaktivieren. Bei Konflikten die Kürzel freigeben und erneut aktivieren.
+
+„Nach Updates suchen…“ fragt GitHub nur auf Wunsch ab. Wenn eine neuere Version verfügbar ist, öffne die Release-Seite, lade Luma.zip herunter und installiere das Update manuell.

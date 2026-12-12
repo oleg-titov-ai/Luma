@@ -2,7 +2,8 @@ import AppKit
 import MetalKit
 import ServiceManagement
 
-// Keep a one-pixel HDR surface alive at 5 fps; no screen capture.
+private let verifying = CommandLine.arguments.contains("--verify")
+// Keep the one-pixel HDR surface alive between transitions.
 final class LightSurface: MTKView {
     private var targetGain: Double
     private var lastFrameTime = CACurrentMediaTime()
@@ -19,7 +20,7 @@ final class LightSurface: MTKView {
         colorspace = CGColorSpace(name: CGColorSpace.extendedLinearSRGB)
         autoResizeDrawable = false
         drawableSize = CGSize(width: 1, height: 1)
-        preferredFramesPerSecond = 5
+        preferredFramesPerSecond = 2
         isPaused = false
         enableSetNeedsDisplay = false
         clearColor = MTLClearColorMake(gain, gain, gain, 1)
@@ -60,17 +61,19 @@ final class LightSurface: MTKView {
         let settled = abs(targetGain - next) < 0.002
         let gain = settled ? targetGain : next
         clearColor = MTLClearColorMake(gain, gain, gain, 1)
-        let frameRate = settled ? 5 : 30
+        let frameRate = settled ? 2 : 30
         if preferredFramesPerSecond != frameRate { preferredFramesPerSecond = frameRate }
         guard let pass = currentRenderPassDescriptor, let drawable = currentDrawable,
               let command = queue.makeCommandBuffer(), let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { return }
         encoder.endEncoding()
         command.present(drawable)
-        command.addCompletedHandler { [weak self] buffer in
-            let success = buffer.status == .completed
-            DispatchQueue.main.async {
-                if success { self?.completedFrames += 1 }
-                else { self?.failedFrames += 1 }
+        if verifying {
+            command.addCompletedHandler { [weak self] buffer in
+                let success = buffer.status == .completed
+                DispatchQueue.main.async {
+                    if success { self?.completedFrames += 1 }
+                    else { self?.failedFrames += 1 }
+                }
             }
         }
         command.commit()
@@ -83,6 +86,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var overlays: [NSWindow] = []
     private var screenSignature = ""
     private let prefs = UserDefaults.standard
+    private var checking = false
+    private var shortcutsActive = false
+    private var shortcutsFailed = false
+    private lazy var shortcuts = Shortcuts { [weak self] id in
+        guard let self else { return }
+        if id == 0 { self.disableBrightness() }
+        else if id == 1 || id == 2 { self.activateMode(id == 2) }
+    }
     private var enabled = true
     private var maximum = false
     private var failure: String?
@@ -102,7 +113,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         maximum = prefs.bool(forKey: "maximum")
         if CommandLine.arguments.contains("--maximum") {
             maximum = true; enabled = true
-            prefs.set(true, forKey: "maximum"); prefs.set(true, forKey: "enabled")
+            if !verifying { prefs.set(true, forKey: "maximum"); prefs.set(true, forKey: "enabled") }
         }
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -110,9 +121,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(sleeping), name: NSWorkspace.willSleepNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(languageChanged), name: NSLocale.currentLocaleDidChangeNotification, object: nil)
         apply()
-        if !prefs.bool(forKey: "configuredLogin") {
-            do { try SMAppService.mainApp.register(); prefs.set(true, forKey: "configuredLogin") }
-            catch { showError(L.text("loginError"), error: error) }
+        if !verifying {
+            restoreLogin()
+            syncShortcuts()
         }
         updateMenu()
         if CommandLine.arguments.contains("--about") { showAbout() }
@@ -132,7 +143,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 "menu": item.menu?.items.map { ["title": $0.title, "checked": $0.state == .on, "available": $0.isEnabled] } ?? [],
                 "windowIDs": overlays.map { $0.windowNumber },
                 "gain": overlays.compactMap { ($0.contentView as? LightSurface)?.clearColor.red },
-                "visible": overlays.allSatisfy { $0.isVisible },
+                "visible": !overlays.isEmpty && overlays.allSatisfy { $0.isVisible },
                 "frames": overlays.compactMap { ($0.contentView as? LightSurface)?.completedFrames }.reduce(0, +),
                 "errors": overlays.compactMap { ($0.contentView as? LightSurface)?.failedFrames }.reduce(0, +),
                 "edr": supported.map { $0.maximumExtendedDynamicRangeColorComponentValue }])
@@ -159,7 +170,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             record("moderate-same-window")
             let mode = NSMenuItem(); mode.representedObject = true; self.selectMode(mode)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 45) { record("maximum-same-window") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 45) { record("maximum-same-window"); NSApp.terminate(nil) }
     }
     private func signature() -> String {
         NSScreen.screens.map { "\($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] ?? 0):\($0.frame):\(potentialEDR($0))" }.joined(separator: ";")
@@ -212,6 +223,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     private func updateMenu() {
         let active = !overlays.isEmpty
+        let canBoost = !supported.isEmpty && MTLCreateSystemDefaultDevice() != nil
         item.button?.image = NSImage(systemSymbolName: active ? "sun.max.fill" : "sun.max", accessibilityDescription: "Luma")
         item.button?.image?.isTemplate = true
         item.button?.toolTip = "Luma: " + L.text(active ? (maximum ? "maximum" : "moderate") : "off")
@@ -225,19 +237,31 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let mode = NSMenuItem(title: title, action: #selector(selectMode(_:)), keyEquivalent: "")
             mode.target = self; mode.representedObject = useMaximum
             mode.state = active && maximum == useMaximum ? .on : .off
-            mode.isEnabled = !supported.isEmpty && MTLCreateSystemDefaultDevice() != nil
+            mode.isEnabled = canBoost
+            if shortcutsActive { mode.title += useMaximum ? "    ⌃⌥⌘2" : "    ⌃⌥⌘1" }
             menu.addItem(mode)
         }
         menu.addItem(.separator())
         let off = NSMenuItem(title: L.text("off"), action: #selector(disableBrightness), keyEquivalent: "")
+        if shortcutsActive { off.title += "    ⌃⌥⌘0" }
         off.target = self; off.state = active ? .off : .on
         menu.insertItem(off, at: menu.items.count - 1)
         let login = NSMenuItem(title: L.text("login"), action: #selector(toggleLogin), keyEquivalent: "")
-        login.target = self; login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        login.target = self
         menu.addItem(login)
-        if SMAppService.mainApp.status == .requiresApproval {
-            let settings = NSMenuItem(title: L.text("approval"), action: #selector(openLoginSettings), keyEquivalent: "")
-            settings.target = self; menu.addItem(settings)
+        let settings = NSMenuItem(title: L.text("approval"), action: #selector(openLoginSettings), keyEquivalent: "")
+        settings.target = self
+        menu.addItem(settings)
+        refreshLogin(menu)
+        let hot = NSMenuItem(title: L.text("shortcuts"), action: #selector(toggleShortcuts), keyEquivalent: "")
+        hot.target = self
+        hot.state = shortcutsActive ? .on : .off
+        hot.isEnabled = canBoost
+        menu.addItem(hot)
+        if shortcutsFailed {
+            let notice = NSMenuItem(title: L.text("keyError"), action: nil, keyEquivalent: "")
+            notice.isEnabled = false
+            menu.addItem(notice)
         }
         menu.addItem(.separator())
         let languageMenu = NSMenu()
@@ -252,6 +276,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         let compatibility = NSMenuItem(title: L.text("compatibility"), action: #selector(showCompatibility), keyEquivalent: "")
         compatibility.target = self; menu.addItem(compatibility)
+        let update = NSMenuItem(title: L.text(checking ? "checking" : "updates"), action: #selector(checkUpdates), keyEquivalent: "")
+        update.target = self
+        update.isEnabled = !checking
+        menu.addItem(update)
         let about = NSMenuItem(title: "👉 " + L.text("about"), action: #selector(showAbout), keyEquivalent: "")
         about.target = self; menu.addItem(about)
         menu.addItem(.separator())
@@ -259,17 +287,72 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         quit.target = self; menu.addItem(quit)
         item.menu = menu
     }
-    func menuWillOpen(_ menu: NSMenu) {
-        // Refresh login state after changes made in System Settings.
-        for entry in menu.items where entry.action == #selector(toggleLogin) {
-            entry.state = SMAppService.mainApp.status == .enabled ? .on : .off
+    func menuWillOpen(_ menu: NSMenu) { refreshLogin(menu) }
+
+    private func refreshLogin(_ menu: NSMenu) {
+        let status = SMAppService.mainApp.status
+        for entry in menu.items {
+            if entry.action == #selector(toggleLogin) {
+                entry.state = status == .enabled ? .on : (status == .requiresApproval ? .mixed : .off)
+            } else if entry.action == #selector(openLoginSettings) {
+                entry.isHidden = status != .requiresApproval
+            }
         }
     }
+
+    private func syncShortcuts() {
+        let wanted = prefs.object(forKey: "shortcuts") as? Bool ?? true
+        if wanted && !supported.isEmpty && MTLCreateSystemDefaultDevice() != nil {
+            if !shortcutsActive { shortcutsActive = shortcuts.start() }
+            shortcutsFailed = !shortcutsActive
+        } else {
+            shortcuts.stop()
+            shortcutsActive = false
+            shortcutsFailed = false
+        }
+    }
+
+    @objc private func toggleShortcuts() {
+        prefs.set(!shortcutsActive, forKey: "shortcuts")
+        syncShortcuts()
+        updateMenu()
+    }
+
+    @objc private func checkUpdates() {
+        guard !checking else { return }
+        checking = true
+        updateMenu()
+        Task { @MainActor in
+            let alert = NSAlert()
+            var newer = false
+            do {
+                let release = try await Release.latest()
+                let installed = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+                newer = try release.newer(than: installed)
+                alert.messageText = L.text(newer ? "available" : "current")
+                alert.informativeText = newer ? "Luma " + installed + " → " + release.tag_name : "Luma " + installed
+            } catch {
+                alert.messageText = L.text("updateError")
+                alert.informativeText = error.localizedDescription
+            }
+            checking = false
+            updateMenu()
+            if newer { alert.addButton(withTitle: L.text("release")) }
+            alert.addButton(withTitle: L.text("close"))
+            NSApp.activate(ignoringOtherApps: true)
+            if alert.runModal() == .alertFirstButtonReturn && newer {
+                NSWorkspace.shared.open(URL(string: "https://github.com/oleg-titov-ai/Luma/releases/latest")!)
+            }
+        }
+    }
+
     @objc private func selectMode(_ sender: NSMenuItem) {
-        guard !supported.isEmpty, MTLCreateSystemDefaultDevice() != nil,
-              let value = sender.representedObject as? Bool else { return }
+        if let value = sender.representedObject as? Bool { activateMode(value) }
+    }
+    private func activateMode(_ value: Bool) {
+        guard !supported.isEmpty, MTLCreateSystemDefaultDevice() != nil else { return }
         maximum = value; enabled = true
-        prefs.set(maximum, forKey: "maximum"); prefs.set(true, forKey: "enabled")
+        if !verifying { prefs.set(maximum, forKey: "maximum"); prefs.set(true, forKey: "enabled") }
         apply()
     }
     @objc private func showCompatibility() {
@@ -285,7 +368,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.runModal()
     }
     @objc private func disableBrightness() {
-        enabled = false; prefs.set(false, forKey: "enabled"); apply()
+        enabled = false
+        if !verifying { prefs.set(false, forKey: "enabled") }
+        apply()
     }
     @objc private func selectLanguage(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, AppLanguage(rawValue: raw) != nil else { return }
@@ -358,19 +443,42 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
     @objc private func openGitHub() { NSWorkspace.shared.open(githubURL) }
-    @objc private func toggleLogin() {
+    private func restoreLogin() {
+        let state: LoginState
+        switch SMAppService.mainApp.status {
+        case .enabled: state = .active
+        case .requiresApproval: state = .approval
+        case .notFound: state = .missing
+        case .notRegistered: state = .unregistered
+        @unknown default: state = .unknown
+        }
+        let wanted = prefs.object(forKey: "loginWanted") as? Bool
+        if state == .active {
+            prefs.set(true, forKey: "loginWanted")
+        } else if state.shouldRegister(wanted: wanted, legacyConfigured: prefs.bool(forKey: "configuredLogin")) {
+            setLogin(true)
+        }
+    }
+
+    private func setLogin(_ enabled: Bool) {
         do {
-            if SMAppService.mainApp.status == .enabled || SMAppService.mainApp.status == .requiresApproval { try SMAppService.mainApp.unregister() }
-            else { try SMAppService.mainApp.register() }
+            if enabled { try SMAppService.mainApp.register() }
+            else { try SMAppService.mainApp.unregister() }
+            prefs.set(enabled, forKey: "loginWanted")
         } catch { showError(L.text("loginError"), error: error) }
+    }
+
+    @objc private func toggleLogin() {
+        let status = SMAppService.mainApp.status
+        setLogin(status != .enabled && status != .requiresApproval)
         updateMenu()
     }
     @objc private func openLoginSettings() { SMAppService.openSystemSettingsLoginItems() }
-    @objc private func screensChanged() { if signature() != screenSignature { apply() } }
+    @objc private func screensChanged() { if signature() != screenSignature { if !verifying { syncShortcuts() }; apply() } }
     @objc private func sleeping() { clear() }
     @objc private func woke() { apply() }
     @objc private func quitApp() { clear(); NSApp.terminate(nil) }
-    func applicationWillTerminate(_ notification: Notification) { clear() }
+    func applicationWillTerminate(_ notification: Notification) { shortcuts.stop(); clear() }
     private func showError(_ title: String, error: Error) {
         let alert = NSAlert(); alert.messageText = title; alert.informativeText = error.localizedDescription
         alert.runModal()

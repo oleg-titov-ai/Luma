@@ -47,6 +47,12 @@ Si no aparece Abrir igualmente, intenta abrir Luma.app otra vez y vuelve a Ajust
 
 *Ilustración en inglés, no una comparación del brillo medido.*
 
+## Atajos de teclado y actualizaciones
+
+⌃⌥⌘1 — Moderado, ⌃⌥⌘2 — Máximo, ⌃⌥⌘0 — Apagar. Mantén pulsadas Control, Opción y Comando y pulsa un número de la fila superior. Los atajos funcionan en otras apps mientras Luma está en ejecución. Puedes desactivarlos en «Atajos de teclado». Si están ocupados, libera las combinaciones y vuelve a activarlas.
+
+«Buscar actualizaciones…» consulta GitHub solo cuando lo solicitas. Si hay una versión nueva, abre la página de la versión, descarga Luma.zip e instálala manualmente.
+
 ## Funciones y requisitos
 
 - Moderado: ganancia lineal fija de 1,6.

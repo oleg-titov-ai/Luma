@@ -47,6 +47,12 @@ Fehlt Dennoch öffnen, versuche Luma.app erneut zu starten und kehre zu den Eins
 
 *Menüillustration auf Englisch, kein gemessener Helligkeitsvergleich.*
 
+## Tastenkürzel und Updates
+
+⌃⌥⌘1 — Moderat, ⌃⌥⌘2 — Maximum, ⌃⌥⌘0 — Ausschalten. Halte Control, Option und Command gedrückt und drücke eine Ziffer in der oberen Reihe. Die Kürzel funktionieren auch in anderen Apps, solange Luma läuft. Im Menü unter „Tastenkürzel“ kannst du sie deaktivieren. Bei Konflikten die Kürzel freigeben und erneut aktivieren.
+
+„Nach Updates suchen…“ fragt GitHub nur auf Wunsch ab. Wenn eine neuere Version verfügbar ist, öffne die Release-Seite, lade Luma.zip herunter und installiere das Update manuell.
+
 ## Funktionen und Voraussetzungen
 
 - Moderat: feste lineare Verstärkung von 1,6.
